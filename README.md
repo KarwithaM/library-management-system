@@ -277,6 +277,30 @@ The final sprint focused on integrating all previous weeks into a cohesive produ
 - **Environment Safety**: Secrets managed via `.env`; CORS configured for deployed frontend origins.
 - **Documentation**: Complete API contract, setup instructions, and schema decision rationale included.
 
+---
+
+## Application Screenshots
+
+### Book Reviews & Ratings (Advanced Feature)
+
+![Reviews UI](docs/screenshots/reviews-ui.png)
+_Patrons can rate books 1-5 stars with duplicate prevention and real-time average calculation._
+
+### Space Booking with Conflict Detection
+
+![Booking Conflict](docs/screenshots/booking-conflict.png)
+_Server-side overlap check prevents double-booking with precise 409 Conflict errors._
+
+### Admin Borrow Request Management
+
+![Admin Dashboard](docs/screenshots/admin-borrow.png)
+_Librarian-only routes for approving requests and managing inventory._
+
+### Persistent Reading List with Auth Merge
+
+![Reading List](docs/screenshots/reading-list-persistence.png)
+_localStorage guest state merges with PostgreSQL account data on login._
+
 ## Individual Contributions (Solo Project)
 
 - **Sheila Karwitha Mbae**: Sole developer. Designed database schema, built full-stack auth/borrow/booking/review features, wrote unit & E2E tests, and deployed application.
