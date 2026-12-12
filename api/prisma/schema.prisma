@@ -21,6 +21,8 @@ model User {
   role     Role     @default(PATRON)
   books    Book[]
   reviews  Review[]
+
+  readingList ReadingList[]
 }
 
 model Genre {
@@ -42,6 +44,8 @@ model Book {
   userId          Int?
   user            User?    @relation(fields: [userId], references: [id])
   reviews         Review[]
+
+  readingList     ReadingList[]
 }
 
 model Review {
@@ -52,4 +56,15 @@ model Review {
   book      Book   @relation(fields: [bookId], references: [id])
   userId    Int
   user      User   @relation(fields: [userId], references: [id])
+}
+
+model ReadingList {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  bookId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  book      Book     @relation(fields: [bookId], references: [id])
+  addedAt   DateTime @default(now())
+
+  @@unique([userId, bookId]) // Prevents adding the same book twice
 }

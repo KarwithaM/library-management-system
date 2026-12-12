@@ -8,6 +8,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { GenresModule } from './genres/genres.module';
 import { UsersModule } from './users/users.module'; // 👈 1. IMPORT IT HERE
+import { ReadingListModule } from './reading-list/reading-list.module';
 
 @Module({
   imports: [
@@ -23,7 +24,8 @@ import { UsersModule } from './users/users.module'; // 👈 1. IMPORT IT HERE
     PrismaModule,
     AuthModule,
     GenresModule,
-    UsersModule, // 👈 2. ADD IT TO THE IMPORTS ARRAY HERE
+    UsersModule,
+    ReadingListModule, // 👈 2. ADD IT TO THE IMPORTS ARRAY HERE
   ],
   controllers: [AppController],
   providers: [
