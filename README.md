@@ -210,3 +210,73 @@ Ensure your `client/.env` file contains:
 ```env
 VITE_API_URL=http://localhost:3000
 ```
+
+---
+
+## Week 4: Global State, Auth & Persistence
+
+This week transformed the app into a true Single Page Application with persistent state and secure routing.
+
+### State Management (Context + useReducer)
+
+- **`ReadingListContext`**: Manages global reading list state using `useReducer` (`ADD_BOOK`, `REMOVE_BOOK`, `CLEAR_LIST`).
+- **Dual Persistence**: State is restored from `localStorage` for instant guest access AND synced to PostgreSQL via API when logged in.
+- **Merge-on-Login (Stretch)**: When a user logs in, their local guest list is automatically merged with their server-side account list so no work is lost.
+
+### Security & Routing
+
+- **JWT Auth Flow**: Login/Register pages store tokens in `localStorage`.
+- **`ProtectedRoute` Wrapper**: Redirects unauthenticated users to `/login` before they can access sensitive pages like `/book-space`.
+- **Backend Enforcement**: All protected routes are independently secured by `JwtAuthGuard` on the NestJS backend.
+
+---
+
+## Week 5: Borrow Tracking, Bookings & Admin
+
+The core transactional layer of the library system, featuring complex business logic and role-based administration.
+
+### Borrow Request Lifecycle
+
+- **Status Tracking**: Uses Prisma Enums (`REQUESTED`, `APPROVED`, `BORROWED`, `RETURNED`, `OVERDUE`) enforced at both DB and TS levels.
+- **Snapshot Pattern**: `bookTitle` and `bookAuthor` are copied onto the request record so historical data remains intact even if the catalog entry changes.
+- **Authoritative Fines**: Overdue fines are calculated server-side using a pure `calculateFine()` function based on stored `dueDate` vs server time. Never trusts client input.
+
+### Space Booking & Conflict Detection
+
+- **Overlap Logic**: Implements a two-sided temporal check (`existingStart < newEnd && existingEnd > newStart`) to prevent double-booking.
+- **409 Conflict Handling**: Throws `ConflictException` when overlapping times are detected, returning precise RESTful error codes.
+- **Admin Dashboard**: Librarian-only routes (`@Roles('LIBRARIAN')`) for approving borrow requests and managing bookings.
+
+### Testing Strategy
+
+- **Unit Tests**: Pure function tests for `calculateFine` (on-time vs late returns).
+- **E2E Tests**: Integration tests verifying booking conflict checks and role-based access control.
+
+---
+
+## Week 6: Capstone & Advanced Feature
+
+The final sprint focused on integrating all previous weeks into a cohesive product, adding an advanced feature beyond core requirements, and validating production readiness through testing.
+
+### Advanced Feature: Book Reviews & Ratings
+
+- **Full-Stack Implementation**: Patrons can rate books (1-5 stars) and leave written reviews directly from the book detail page.
+- **Data Integrity**: Enforced `@@unique([userId, bookId])` constraint prevents duplicate reviews; returns clean `409 Conflict` errors instead of crashing.
+- **Real-Time Analytics**: Backend calculates average rating dynamically; frontend renders interactive star displays and review counts.
+- **Validation**: DTOs with `@Min(1)` / `@Max(5)` ensure only valid ratings reach the database.
+
+### Testing & Quality Assurance
+
+- **Unit Tests**: `fine-calculator.spec.ts` validates overdue fine logic with isolated pure function tests (on-time vs late returns).
+- **E2E Tests**: `books.e2e-spec.ts` verifies booking conflict detection and role-based access control using Supertest against a live NestJS instance.
+- **Test Coverage**: Focuses on highest-risk logic: security guards, temporal overlap checks, and financial calculations.
+
+### Deployment Readiness
+
+- **Production Build**: Configured for `nest build` + `prisma migrate deploy` workflow.
+- **Environment Safety**: Secrets managed via `.env`; CORS configured for deployed frontend origins.
+- **Documentation**: Complete API contract, setup instructions, and schema decision rationale included.
+
+## Individual Contributions (Solo Project)
+
+- **Sheila Karwitha Mbae**: Sole developer. Designed database schema, built full-stack auth/borrow/booking/review features, wrote unit & E2E tests, and deployed application.
