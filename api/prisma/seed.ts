@@ -6,10 +6,21 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("🌱 Starting seed...");
 
-  await prisma.review.deleteMany();
-  await prisma.book.deleteMany();
-  await prisma.genre.deleteMany();
-  await prisma.user.deleteMany();
+// 1. Delete dependent records first (Week 4 & 5 additions)
+await prisma.readingList.deleteMany();
+await prisma.borrowRequest.deleteMany();
+await prisma.booking.deleteMany();
+
+// 2. Delete other dependent records
+await prisma.review.deleteMany();
+
+// 3. Delete main records
+await prisma.book.deleteMany();
+await prisma.genre.deleteMany();
+await prisma.space.deleteMany();
+await prisma.user.deleteMany();
+
+console.log("Database cleared. Seeding new data...");
 
   // 1. Create 4 Genres (Rubric requires 4+)
   const fiction = await prisma.genre.create({
@@ -196,6 +207,16 @@ async function main() {
       },
     ],
   });
+    // Seed some study spaces
+  await prisma.space.createMany({
+    data: [
+      { name: 'Room A (4 seats)', capacity: 4 },
+      { name: 'Room B (8 seats)', capacity: 8 },
+      { name: 'Quiet Zone (1 seat)', capacity: 1 },
+    ],
+    skipDuplicates: true,
+  });
+  console.log(`✅ Created 3 study spaces`);
   console.log(`✅ Created 2 reviews`);
 
   console.log("🎉 Seed completed successfully!");

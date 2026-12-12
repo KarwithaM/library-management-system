@@ -1,22 +1,40 @@
 import { useState } from 'react';
+import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 
 function SpaceBookingPage() {
-  const { user } = useAuth();
+  const { token } = useAuth();
   const [form, setForm] = useState({ spaceId: '', date: '', startTime: '', endTime: '' });
   const [success, setSuccess] = useState('');
+  const [error, setError] = useState('');
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Next week, this will be an axios POST to your backend
-    console.log('Booking requested by user:', user);
-    console.log('Form data:', form);
-    setSuccess(`Successfully requested booking for ${form.spaceId} on ${form.date}!`);
-    setForm({ spaceId: '', date: '', startTime: '', endTime: '' }); // Reset form
+    setSuccess('');
+    setError('');
+
+    try {
+      // Send the booking to the backend!
+      await axios.post(
+        `${import.meta.env.VITE_API_URL}/booking`, 
+        form, 
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      
+      setSuccess('Booking requested successfully!');
+      setForm({ spaceId: '', date: '', startTime: '', endTime: '' }); // Reset form
+    } catch (err) {
+      // Catch the 409 Conflict from our backend!
+      if (err.response?.status === 409) {
+        setError('⚠️ Conflict: This space is already booked for that time.');
+      } else {
+        setError('Failed to book space. Please try again.');
+      }
+    }
   };
 
   return (
@@ -24,6 +42,7 @@ function SpaceBookingPage() {
       <h1 className="text-3xl font-bold mb-6">Book a Study Space</h1>
       
       {success && <div className="bg-green-100 text-green-700 p-3 rounded mb-4">{success}</div>}
+      {error && <div className="bg-red-100 text-red-700 p-3 rounded mb-4">{error}</div>}
 
       <form onSubmit={handleSubmit} className="bg-white p-6 rounded-lg shadow-md space-y-4">
         <div>

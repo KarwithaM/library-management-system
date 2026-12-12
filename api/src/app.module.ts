@@ -9,6 +9,9 @@ import { AuthModule } from './auth/auth.module';
 import { GenresModule } from './genres/genres.module';
 import { UsersModule } from './users/users.module'; // 👈 1. IMPORT IT HERE
 import { ReadingListModule } from './reading-list/reading-list.module';
+import { BorrowRequestsModule } from './borrow-requests/borrow-requests.module';
+import { BookingsModule } from './bookings/bookings.module';
+
 
 @Module({
   imports: [
@@ -25,7 +28,9 @@ import { ReadingListModule } from './reading-list/reading-list.module';
     AuthModule,
     GenresModule,
     UsersModule,
-    ReadingListModule, // 👈 2. ADD IT TO THE IMPORTS ARRAY HERE
+    ReadingListModule,
+    BorrowRequestsModule,
+    BookingsModule, // 👈 2. ADD IT TO THE IMPORTS ARRAY HERE
   ],
   controllers: [AppController],
   providers: [

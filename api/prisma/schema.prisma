@@ -7,22 +7,42 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// 1. ADD THE ROLE ENUM
+// --- ENUMS ---
 enum Role {
   PATRON
   LIBRARIAN
 }
 
-model User {
-  id       Int      @id @default(autoincrement())
-  email    String   @unique
-  password String   // ADDED THIS!
-  name     String?
-  role     Role     @default(PATRON)
-  books    Book[]
-  reviews  Review[]
+enum BorrowStatus {
+  REQUESTED
+  APPROVED
+  BORROWED
+  RETURNED
+  OVERDUE
+  CANCELLED
+}
 
-  readingList ReadingList[]
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+// --- MODELS ---
+model User {
+  id             Int             @id @default(autoincrement())
+  email          String          @unique
+  password       String
+  name           String?
+  role           Role            @default(PATRON)
+  
+  books          Book[]
+  reviews        Review[]
+  readingList    ReadingList[]
+  
+  // 👇 WEEK 5 RELATIONS (Inside the curly braces!)
+  borrowRequests BorrowRequest[]
+  bookings       Booking[]
 }
 
 model Genre {
@@ -33,38 +53,79 @@ model Genre {
 }
 
 model Book {
-  id              Int      @id @default(autoincrement())
+  id              Int             @id @default(autoincrement())
   title           String
   author          String
-  isbn            String   @unique
-  totalCopies     Int      @default(1)
-  availableCopies Int      @default(1)
+  isbn            String          @unique
+  totalCopies     Int             @default(1)
+  availableCopies Int             @default(1)
   genreId         Int
-  genre           Genre    @relation(fields: [genreId], references: [id])
+  genre           Genre           @relation(fields: [genreId], references: [id])
   userId          Int?
-  user            User?    @relation(fields: [userId], references: [id])
+  user            User?           @relation(fields: [userId], references: [id])
   reviews         Review[]
-
   readingList     ReadingList[]
+  
+  // 👇 WEEK 5 RELATION (Inside the curly braces!)
+  borrowRequests  BorrowRequest[]
 }
 
 model Review {
-  id        Int    @id @default(autoincrement())
-  rating    Int
-  comment   String
-  bookId    Int
-  book      Book   @relation(fields: [bookId], references: [id])
-  userId    Int
-  user      User   @relation(fields: [userId], references: [id])
+  id      Int    @id @default(autoincrement())
+  rating  Int
+  comment String
+  bookId  Int
+  book    Book   @relation(fields: [bookId], references: [id])
+  userId  Int
+  user    User   @relation(fields: [userId], references: [id])
 }
 
 model ReadingList {
-  id        Int      @id @default(autoincrement())
-  userId    Int
-  bookId    Int
-  user      User     @relation(fields: [userId], references: [id])
-  book      Book     @relation(fields: [bookId], references: [id])
-  addedAt   DateTime @default(now())
+  id      Int      @id @default(autoincrement())
+  userId  Int
+  bookId  Int
+  user    User     @relation(fields: [userId], references: [id])
+  book    Book     @relation(fields: [bookId], references: [id])
+  addedAt DateTime @default(now())
 
-  @@unique([userId, bookId]) // Prevents adding the same book twice
+  @@unique([userId, bookId])
+}
+
+// --- WEEK 5 NEW MODELS ---
+model BorrowRequest {
+  id          Int          @id @default(autoincrement())
+  userId      Int
+  user        User         @relation(fields: [userId], references: [id])
+  bookId      Int
+  book        Book         @relation(fields: [bookId], references: [id])
+  
+  // Snapshot pattern: history shouldn't change if catalog is edited
+  bookTitle   String
+  bookAuthor  String
+  
+  status      BorrowStatus @default(REQUESTED)
+  requestDate DateTime     @default(now())
+  dueDate     DateTime?
+  returnDate  DateTime?
+  fineAmount  Float        @default(0)
+}
+
+model Space {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  capacity Int
+  bookings Booking[]
+}
+
+model Booking {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  user      User          @relation(fields: [userId], references: [id])
+  spaceId   Int
+  space     Space         @relation(fields: [spaceId], references: [id])
+  
+  date      DateTime
+  startTime DateTime
+  endTime   DateTime
+  status    BookingStatus @default(PENDING)
 }
